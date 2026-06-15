@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minwall"
+version = "0.1.0"
+description = "A tiny macOS todo wallpaper tool."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Nathan Houlamy" }
+]
+keywords = ["macos", "wallpaper", "todo", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Desktop Environment",
+  "Topic :: Utilities"
+]
+dependencies = [
+  "Pillow>=10.0"
+]
+
+[project.urls]
+Homepage = "https://github.com/nathanhoulamy/minwall"
+Repository = "https://github.com/nathanhoulamy/minwall"
+Issues = "https://github.com/nathanhoulamy/minwall/issues"
+
+[project.scripts]
+minwall = "minwall:main"
+
+[tool.setuptools]
+py-modules = ["minwall"]
+
+[tool.setuptools.data-files]
+"share/minwall" = ["default_config.json"]

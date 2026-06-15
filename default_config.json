@@ -1,0 +1,55 @@
+{
+  "theme": "system",
+  "themes": {
+    "light": {
+      "name": "Flexoki Light",
+      "background": "#FFFCF0",
+      "foreground": "#100F0F",
+      "muted": "#6F6E69",
+      "accent": "#BC5215"
+    },
+    "dark": {
+      "name": "Gruvbox Dark Hard",
+      "background": "#1B1D1E",
+      "foreground": "#EBDBB2",
+      "muted": "#928374",
+      "accent": "#FABD2F"
+    }
+  },
+  "width": 3024,
+  "height": 1964,
+  "padding": 220,
+  "title": "Today",
+  "font_size": 54,
+  "title_size": 88,
+  "line_gap": 26,
+  "max_items": 14,
+  "layout": {
+    "mode": "tasks_left_ascii_right",
+    "gap": 180,
+    "tasks_width": 1300
+  },
+  "filters": [],
+  "ascii_art": {
+    "enabled": false,
+    "file": "~/.config/minwall/ascii.txt",
+    "text": "",
+    "font": "~/Library/Fonts/VictorMonoNerdFontMono-Regular.ttf",
+    "font_fallbacks": [
+      "/System/Library/Fonts/Apple Symbols.ttf",
+      "/System/Library/Fonts/Apple Braille.ttf"
+    ],
+    "font_size": 34,
+    "cell_width": "auto",
+    "line_height": "auto",
+    "tab_width": 4,
+    "letter_spacing": 0,
+    "line_gap": 6,
+    "color": "muted",
+    "align": "right",
+    "vertical": "center",
+    "padding": 220
+  },
+  "font": "/System/Library/Fonts/Supplemental/Arial.ttf",
+  "title_font": "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+}
