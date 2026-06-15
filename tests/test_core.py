@@ -65,6 +65,9 @@ class ConfigTests(unittest.TestCase):
                         },
                         "layout": {
                             "mode": "tasks_center",
+                            "tasks": {
+                                "vertical": "center",
+                            },
                         },
                         "ascii_art": {
                             "enabled": True,
@@ -81,6 +84,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config["themes"]["dark"]["name"], app.DEFAULTS["themes"]["dark"]["name"])
         self.assertEqual(config["layout"]["mode"], "tasks_center")
         self.assertEqual(config["layout"]["gap"], app.DEFAULTS["layout"]["gap"])
+        self.assertEqual(config["layout"]["tasks"]["vertical"], "center")
         self.assertTrue(config["ascii_art"]["enabled"])
         self.assertEqual(config["ascii_art"]["font_size"], app.DEFAULTS["ascii_art"]["font_size"])
 
@@ -124,6 +128,33 @@ class UtilityTests(unittest.TestCase):
             second = app.file_digest(path)
 
         self.assertNotEqual(first, second)
+
+    def test_parse_display_resolutions_extracts_retina_sizes(self):
+        output = """
+            Displays:
+              Studio Display:
+                Resolution: 5120 x 2880 Retina
+              Color LCD:
+                Resolution: 3024 x 1964 Retina
+        """
+
+        self.assertEqual(
+            app.parse_display_resolutions(output),
+            [(5120, 2880), (3024, 1964)],
+        )
+
+    def test_wallpaper_size_uses_explicit_legacy_config_values(self):
+        with patch.object(app, "detected_wallpaper_size") as detected:
+            size = app.wallpaper_size({"width": 1200, "height": 800})
+
+        self.assertEqual(size, (1200, 800))
+        detected.assert_not_called()
+
+    def test_wallpaper_size_detects_when_size_is_not_configured(self):
+        with patch.object(app, "detected_wallpaper_size", return_value=(2560, 1440)):
+            size = app.wallpaper_size({})
+
+        self.assertEqual(size, (2560, 1440))
 
 
 if __name__ == "__main__":

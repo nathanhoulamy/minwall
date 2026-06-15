@@ -37,6 +37,7 @@ APPLIED_DIR = APP_DIR / "applied"
 LAUNCH_AGENT = Path.home() / "Library" / "LaunchAgents" / "com.minwall.watch.plist"
 DEFAULT_CONFIG_TEMPLATE = Path(__file__).with_name("default_config.json")
 INSTALLED_CONFIG_TEMPLATE = Path(sys.prefix) / "share" / "minwall" / "default_config.json"
+FALLBACK_WALLPAPER_SIZE = (3024, 1964)
 
 
 def load_default_config() -> dict:
@@ -61,6 +62,16 @@ class Todo:
     done: bool = False
 
 
+def deep_merge(base: dict, overrides: dict) -> dict:
+    result = json.loads(json.dumps(base))
+    for key, value in overrides.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = deep_merge(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+
 def load_config(path: Path) -> dict:
     data = json.loads(json.dumps(DEFAULTS))
     if path.exists():
@@ -73,9 +84,11 @@ def load_config(path: Path) -> dict:
                 if isinstance(theme_values, dict):
                     data["themes"][theme_name] = {**existing, **theme_values}
             if isinstance(user_data.get("layout"), dict):
-                data["layout"] = {**DEFAULTS["layout"], **user_data["layout"]}
+                data["layout"] = deep_merge(DEFAULTS["layout"], user_data["layout"])
             if isinstance(user_data.get("ascii_art"), dict):
-                data["ascii_art"] = {**DEFAULTS["ascii_art"], **user_data["ascii_art"]}
+                data["ascii_art"] = deep_merge(
+                    DEFAULTS["ascii_art"], user_data["ascii_art"]
+                )
     return data
 
 
@@ -95,6 +108,37 @@ def current_system_theme() -> str:
         if result.returncode == 0 and result.stdout.strip() == "Dark"
         else "light"
     )
+
+
+def parse_display_resolutions(system_profiler_output: str) -> list[tuple[int, int]]:
+    resolutions = []
+    for line in system_profiler_output.splitlines():
+        match = re.search(r"\bResolution:\s*(\d+)\s*x\s*(\d+)\b", line)
+        if match:
+            resolutions.append((int(match.group(1)), int(match.group(2))))
+    return resolutions
+
+
+def detected_wallpaper_size() -> tuple[int, int]:
+    result = subprocess.run(
+        ["system_profiler", "SPDisplaysDataType"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        return FALLBACK_WALLPAPER_SIZE
+    resolutions = parse_display_resolutions(result.stdout)
+    if not resolutions:
+        return FALLBACK_WALLPAPER_SIZE
+    return max(resolutions, key=lambda size: size[0] * size[1])
+
+
+def wallpaper_size(config: dict) -> tuple[int, int]:
+    width = config.get("width")
+    height = config.get("height")
+    if width not in {None, "auto"} and height not in {None, "auto"}:
+        return int(width), int(height)
+    return detected_wallpaper_size()
 
 
 def theme_label(config: dict, appearance: str | None = None) -> str:
@@ -671,8 +715,7 @@ def render(
     config = load_config(config_path)
     todos = parse_todos(todos_path)[: int(config["max_items"])]
 
-    width = int(config["width"])
-    height = int(config["height"])
+    width, height = wallpaper_size(config)
     theme = theme_for(config, appearance)
     bg = parse_color(theme["background"])
     fg = parse_color(theme["foreground"])
@@ -979,10 +1022,12 @@ def command_status(args: argparse.Namespace) -> None:
     output = render(args.config, args.todos, args.output)
     with Image.open(output) as image:
         bg_pixel = "#%02X%02X%02X" % image.getpixel((0, 0))
+        rendered_size = f"{image.width}x{image.height}"
     print(f"Theme: {theme_label(config)} ({theme['name']})")
     print(f"macOS appearance: {current_system_theme()}")
     print(f"Theme background: {theme['background']}")
     print(f"Rendered background: {bg_pixel}")
+    print(f"Rendered size: {rendered_size}")
     print(f"Rendered file: {output}")
     print(f"ASCII file: {ascii_path_for(config)}")
     print(f"macOS wallpaper: {current_wallpaper()}")

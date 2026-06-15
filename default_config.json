@@ -16,8 +16,6 @@
       "accent": "#FABD2F"
     }
   },
-  "width": 3024,
-  "height": 1964,
   "padding": 220,
   "title": "Today",
   "font_size": 54,
@@ -27,7 +25,10 @@
   "layout": {
     "mode": "tasks_left_ascii_right",
     "gap": 180,
-    "tasks_width": 1300
+    "tasks_width": 1300,
+    "tasks": {
+      "vertical": "top"
+    }
   },
   "filters": [],
   "ascii_art": {

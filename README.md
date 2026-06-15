@@ -65,6 +65,9 @@ When the wallpaper is applied, the tool uses a cache-busted copy under
 `~/.config/minwall/applied/` so macOS does not keep showing an older image from
 the same file path.
 
+The config file can stay compact. Any omitted settings fall back to minwall's
+defaults, so you only need to keep values you actually customize.
+
 ## Update todos
 
 ```sh
@@ -125,7 +128,10 @@ Choose where tasks and ASCII art go with `layout.mode`:
   "layout": {
     "mode": "tasks_left_ascii_right",
     "gap": 180,
-    "tasks_width": 1300
+    "tasks_width": 1300,
+    "tasks": {
+      "vertical": "top"
+    }
   }
 }
 ```
@@ -137,6 +143,30 @@ Modes:
 - `tasks_center`
 
 `tasks_center` ignores ASCII art and centers the task list.
+
+The wallpaper size is detected from macOS automatically. You only need
+`width` and `height` in the config if you want to force a custom render size:
+
+```json
+{
+  "width": 3024,
+  "height": 1964
+}
+```
+
+Set `layout.tasks.vertical` to `top`, `center`, or `bottom` to place the todo
+section vertically. For `top` and `bottom`, optional `top` or `bottom` values
+override the global `padding`:
+
+```json
+{
+  "layout": {
+    "tasks": {
+      "vertical": "center"
+    }
+  }
+}
+```
 
 ## ASCII art
 
@@ -177,6 +207,10 @@ but using `ascii.txt` is simpler.
 
 `color` can be `foreground`, `muted`, `accent`, `background`, or a hex color
 like `#88AAFF`.
+
+Set `ascii_art.vertical` to `top`, `center`, or `bottom` to place the ASCII
+section vertically. Like tasks, `top` and `bottom` can use optional `top` or
+`bottom` offsets.
 
 For terminal-looking ASCII, use a true mono font for `ascii_art.font`. Good
 macOS defaults include `/System/Library/Fonts/SFNSMono.ttf` and
